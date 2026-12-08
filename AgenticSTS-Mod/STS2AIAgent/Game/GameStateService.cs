@@ -2349,8 +2349,8 @@ internal static class GameStateService
             .Select(level => new AscensionEffectPayload
             {
                 id = $"LEVEL_{level:D2}",
-                name = EnglishLocResolver.Resolve(AscensionHelper.GetTitle(level)),
-                description = EnglishLocResolver.Resolve(AscensionHelper.GetDescription(level))
+                name = EnglishLocResolver.Resolve(AscensionHelper.GetTitle(level, GameMode.Standard)),
+                description = EnglishLocResolver.Resolve(AscensionHelper.GetDescription(level, GameMode.Standard))
             })
             .ToArray();
     }
@@ -4561,7 +4561,7 @@ internal static class GameStateService
             selected_character_id = selectedCharacterId,
             player_count = lobby?.Players.Count ?? 0,
             max_players = lobby != null
-                ? lobby.MaxPlayers > 0 ? lobby.MaxPlayers : lobby.Players.Count
+                ? GetLobbyMaxPlayers(lobby) > 0 ? GetLobbyMaxPlayers(lobby) : lobby.Players.Count
                 : 4,
             players = lobby?.Players
                 .OrderBy(player => player.slotId)
@@ -4888,7 +4888,7 @@ internal static class GameStateService
                 local_ready = localPlayer.isReady,
                 is_waiting_for_players = waitingPanel?.Visible ?? false,
                 player_count = lobby.Players.Count,
-                max_players = lobby.MaxPlayers > 0 ? lobby.MaxPlayers : lobby.Players.Count,
+                max_players = GetLobbyMaxPlayers(lobby) > 0 ? GetLobbyMaxPlayers(lobby) : lobby.Players.Count,
                 ascension = lobby.Ascension,
                 max_ascension = lobby.MaxAscension,
                 seed = lobby.Seed,
@@ -6803,7 +6803,9 @@ internal static class GameStateService
         }
     }
 
-    private static CharacterSelectPlayerPayload BuildCharacterSelectPlayerPayload(LobbyPlayer player, ulong localPlayerId)
+    // v0.114.0: LobbyPlayer became StartRunLobbyPlayer, and the single
+    // multiplayer ascension cap became per-mode caps (standard used here).
+    private static CharacterSelectPlayerPayload BuildCharacterSelectPlayerPayload(MegaCrit.Sts2.Core.Entities.Multiplayer.StartRunLobbyPlayer player, ulong localPlayerId)
     {
         return new CharacterSelectPlayerPayload
         {
@@ -6813,7 +6815,7 @@ internal static class GameStateService
             character_id = player.character?.Id.Entry,
             character_name = EnglishLocResolver.Resolve(player.character?.Title),
             is_ready = player.isReady,
-            max_multiplayer_ascension_unlocked = player.maxMultiplayerAscensionUnlocked
+            max_multiplayer_ascension_unlocked = player.maxStandardAscension
         };
     }
 
@@ -7187,7 +7189,7 @@ internal static class GameStateService
         return potion != null &&
             !potion.IsQueued &&
             !potion.Owner.Creature.IsDead &&
-            player.CanRemovePotions;
+            player.CanUseOrRemovePotions;
     }
 
     public static bool PotionRequiresTarget(CombatState? combatState, PotionModel potion)
@@ -7961,13 +7963,21 @@ internal static class GameStateService
             return Array.Empty<ulong>();
         }
 
-        var connectedPlayerIds = RunManager.Instance.RunLobby?.ConnectedPlayerIds;
-        if (connectedPlayerIds != null && connectedPlayerIds.Count > 0)
+        var connectedPlayerIds = RunManager.Instance.RunLobby?.PlayerIds?.ToArray();
+        if (connectedPlayerIds != null && connectedPlayerIds.Length > 0)
         {
             return connectedPlayerIds;
         }
 
         return runState.Players.Select(player => player.NetId).ToArray();
+    }
+
+    // v0.114.0 made the lobby's max player count private.
+    private static int GetLobbyMaxPlayers(object lobby)
+    {
+        var field = lobby.GetType().GetField("_maxPlayers",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        return field?.GetValue(lobby) is int value ? value : 0;
     }
 
     private static string NetIdToString(ulong netId)

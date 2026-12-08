@@ -2998,7 +2998,7 @@ internal static class GameActionService
 
         var previousGold = inventory.Player.Gold;
         var previousCardId = entry.CreationResult?.Card.Id.Entry;
-        var success = await entry.OnTryPurchaseWrapper(inventory);
+        var success = await (RunManager.Instance.MerchantSynchronizer != null ? RunManager.Instance.MerchantSynchronizer.PurchaseLocalEntry(entry) : entry.OnTryPurchaseUnsynchronized(inventory));
         if (!success)
         {
             throw new ApiException(409, "invalid_action", "Card purchase failed in the current state.", new
@@ -3071,7 +3071,7 @@ internal static class GameActionService
 
         var previousGold = inventory.Player.Gold;
         var previousRelicId = entry.Model?.Id.Entry;
-        var success = await entry.OnTryPurchaseWrapper(inventory);
+        var success = await (RunManager.Instance.MerchantSynchronizer != null ? RunManager.Instance.MerchantSynchronizer.PurchaseLocalEntry(entry) : entry.OnTryPurchaseUnsynchronized(inventory));
         if (!success)
         {
             throw new ApiException(409, "invalid_action", "Relic purchase failed in the current state.", new
@@ -3144,7 +3144,7 @@ internal static class GameActionService
 
         var previousGold = inventory.Player.Gold;
         var previousPotionId = entry.Model?.Id.Entry;
-        var success = await entry.OnTryPurchaseWrapper(inventory);
+        var success = await (RunManager.Instance.MerchantSynchronizer != null ? RunManager.Instance.MerchantSynchronizer.PurchaseLocalEntry(entry) : entry.OnTryPurchaseUnsynchronized(inventory));
         if (!success)
         {
             throw new ApiException(409, "invalid_action", "Potion purchase failed in the current state.", new
@@ -3195,7 +3195,11 @@ internal static class GameActionService
 
         // Fire-and-forget: merchant card removal opens deck selection and blocks
         // until the player confirms a card. Do not await the full task here.
-        ObserveBackgroundResult(entry.OnTryPurchaseWrapper(inventory), "remove_card_at_shop");
+        ObserveBackgroundResult(
+            RunManager.Instance.MerchantSynchronizer != null
+                ? RunManager.Instance.MerchantSynchronizer.PurchaseLocalEntry(entry)
+                : entry.OnTryPurchaseUnsynchronized(inventory),
+            "remove_card_at_shop");
         var stable = await WaitForShopCardRemovalTransitionAsync(TimeSpan.FromSeconds(10));
 
         return new ActionResponsePayload
