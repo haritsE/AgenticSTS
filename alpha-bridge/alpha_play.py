@@ -48,11 +48,16 @@ def load_net(path: Path):
     if old_n < vocab_n:
         with torch.no_grad():
             zero_new_vocab(net, old_n, vocab_n)
-    return net
+    fmt = blob.get("obs_format") or blob.get("config", {}).get("obs_format")
+    return net, (int(fmt) if fmt else None), blob.get("config", {}).get("character")
+
+
+FORMAT: int | None = None
 
 
 def obs():
-    with urllib.request.urlopen(BRIDGE + "/obs", timeout=60) as r:
+    url = BRIDGE + "/obs" + (f"?format={FORMAT}" if FORMAT else "")
+    with urllib.request.urlopen(url, timeout=60) as r:
         return r.headers.get("X-Step", ""), urllib.parse.unquote(r.headers.get("X-Note", "")), r.read()
 
 
@@ -83,9 +88,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--ckpt", default=str(CKPT))
+    ap.add_argument("--format", type=int, default=None, help="observation format (default: the checkpoint's)")
     a = ap.parse_args()
-    net = load_net(Path(a.ckpt))
-    log(f"--- start, checkpoint {Path(a.ckpt).name}")
+    global FORMAT
+    net, fmt, character = load_net(Path(a.ckpt))
+    FORMAT = a.format or fmt
+    log(f"--- start, checkpoint {Path(a.ckpt).name} ({character}), obs format {FORMAT}")
     waits, last_note = 0, ""
     recent: list[str] = []
     while True:

@@ -90,7 +90,8 @@ public static class BridgeMod
                 body = Json(new { ok = true, vocab = Vocab.Count, obs_format = ObsFormat });
             else if (path == "/obs")
             {
-                var (frame, step) = await OnGame(() => Step());
+                int? fmt = int.TryParse(c.Request.QueryString["format"], out var fq) ? fq : null;
+                var (frame, step) = await OnGame(() => Step(fmt));
                 c.Response.AddHeader("X-Step", step.Kind.ToString());
                 c.Response.AddHeader("X-Note", Uri.EscapeDataString(step.Note));
                 if (frame != null) { body = frame; type = "application/octet-stream"; }
@@ -123,12 +124,12 @@ public static class BridgeMod
 
     static Player Me => RunSession.State.Players[0];
 
-    static (byte[]? frame, LiveStep step) Step()
+    static (byte[]? frame, LiveStep step) Step(int? format = null)
     {
         var step = LiveDecisions.Build(Run);
         _last = step.Decision;
         if (step.Kind != StepKind.Decision || _last == null) return (null, step);
-        Observation.FormatOverride = ObsFormat;
+        Observation.FormatOverride = format ?? ObsFormat;   // the driver passes its checkpoint's obs_format
         Observation.RouteSummary = RouteSummary;   // the checkpoint's config: route_summary = true
         Vocab.Missing.Clear();
         return (Observation.Build(Run, _last, true).Serialize(), step);

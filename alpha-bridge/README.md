@@ -24,13 +24,17 @@ AlphaDefect's encoder (`engine/Sts2Headless/Engine/Observation.cs`, `Obs/**`, `D
 
 ## Setup (macOS, game v0.114.0)
 
+Full steps, including the game mod and every character's weights: [`../FORK_GUIDE.md`](../FORK_GUIDE.md#4b-bot-b-alphadefect-in-the-live-game). Short version:
+
 1. Clone AlphaDefect to `~/Games/AlphaDefect` (or set `ALPHADEFECT_DIR` and `-p:AlphaDefectDir=...`),
    download `weights-v6` (`ironclad_ema_v24782.pt`) and check its SHA-256, then
    `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python numpy torch` there.
 2. Build the agent mod first (`../AgenticSTS-Mod/STS2AIAgent`), then this one:
    `dotnet build -c Release`.
 3. Copy `bin/Release/net9.0/AlphaBridge.dll` and `mod_id.json` to the game's `mods/AlphaBridge/`.
-4. Start an Ironclad run, then run `~/Games/AlphaDefect/.venv/bin/python alpha_play.py`.
+4. Start a run as the checkpoint's character, then run
+   `~/Games/AlphaDefect/.venv/bin/python alpha_play.py --ckpt <weights file>` (default: the Ironclad's).
+   The observation format comes from the checkpoint (`/obs?format=N`).
 
 The checkpoint loads with `torch.load(weights_only=False)` (pickle): use only the official release file.
 

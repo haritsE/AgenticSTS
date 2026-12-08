@@ -26,6 +26,9 @@
 
 </div>
 
+> **This fork:** runs on game v0.114.0, can use your Kiro account instead of an API key, and can let a trained
+> AlphaDefect network play the live game. Setup from start to end: **[FORK_GUIDE.md](FORK_GUIDE.md)**.
+
 ## ⚡ Overview
 
 Most long-horizon LLM agents use the simplest memory contract: **append everything** — past observations, tool calls, reflections — to every prompt. Context grows without bound, stale traces re-enter decisions, and when the agent improves, *no one can say which memory component did it*.
