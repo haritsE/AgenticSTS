@@ -4,6 +4,8 @@ using MegaCrit.Sts2.Core.Modding;
 using STS2AIAgent.Game;
 using STS2AIAgent.Server;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("AlphaBridge")]
+
 namespace STS2AIAgent;
 
 [ModInitializer(nameof(Initialize))]
