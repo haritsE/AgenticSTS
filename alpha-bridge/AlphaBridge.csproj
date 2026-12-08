@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="local.props" Condition="Exists('local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AlphaBridge</AssemblyName>
+    <RootNamespace>AlphaBridge</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8625;CS0162;CS0168;CS0219;CS0414;CS0649;CS1998</NoWarn>
+    <!-- Override any of these with -p:Name=value or a local.props file. -->
+    <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/Slay the Spire 2/SlayTheSpire2.app/Contents/Resources/data_sts2_macos_arm64</Sts2DataDir>
+    <AlphaDefectDir Condition="'$(AlphaDefectDir)' == ''">$(HOME)/Games/AlphaDefect</AlphaDefectDir>
+    <AdEngine>$(AlphaDefectDir)/game-v0.114.0/engine/Sts2Headless/Engine</AdEngine>
+    <AgentModDll Condition="'$(AgentModDll)' == ''">$(MSBuildThisFileDirectory)../AgenticSTS-Mod/STS2AIAgent/bin/Release/net9.0/STS2AIAgent.dll</AgentModDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2DataDir)/sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2DataDir)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="STS2AIAgent"><HintPath>$(AgentModDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(Sts2DataDir)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(AdEngine)/Observation.cs" Link="AD/Observation.cs" />
+    <Compile Include="$(AdEngine)/Obs/**/*.cs" Link="AD/Obs/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(AdEngine)/Decision.cs" Link="AD/Decision.cs" />
+    <Compile Include="$(AdEngine)/Catalog.cs" Link="AD/Catalog.cs" />
+    <Compile Include="$(AdEngine)/Vocab.cs" Link="AD/Vocab.cs" />
+    <Compile Include="$(AdEngine)/Compat/*.cs" Link="AD/Compat/%(Filename)%(Extension)" />
+    <Compile Include="$(AdEngine)/ObservationOracle.cs" Link="AD/ObservationOracle.cs" />
+  </ItemGroup>
+</Project>

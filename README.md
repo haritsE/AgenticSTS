@@ -26,6 +26,9 @@
 
 </div>
 
+> **This branch:** a trained AlphaDefect network plays the live game (v0.114.0), with no LLM.
+> Setup from start to end: **[FORK_GUIDE.md](FORK_GUIDE.md)**.
+
 ## ⚡ Overview
 
 Most long-horizon LLM agents use the simplest memory contract: **append everything** — past observations, tool calls, reflections — to every prompt. Context grows without bound, stale traces re-enter decisions, and when the agent improves, *no one can say which memory component did it*.

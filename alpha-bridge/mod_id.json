@@ -1,0 +1,12 @@
+{
+  "id": "AlphaBridge",
+  "name": "AlphaDefect Bridge",
+  "author": "haritsE",
+  "description": "Runs AlphaDefect's observation encoder in the live game (HTTP on 127.0.0.1:8129).",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [
+    "STS2AIAgent"
+  ]
+}
